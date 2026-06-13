@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Payroll Management</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">₹</div>
+        <div>
+          <h1>Payroll System</h1>
+          <p>Employee salary management</p>
+        </div>
+      </div>
+      <nav class="nav">
+        <button class="nav-btn active" data-panel="dashboard">Dashboard</button>
+        <button class="nav-btn" data-panel="employees">Employees</button>
+        <button class="nav-btn" data-panel="attendance">Attendance</button>
+        <button class="nav-btn" data-panel="adjustments">Bonus & Deductions</button>
+        <button class="nav-btn" data-panel="salary">Salary Calculator</button>
+        <button class="nav-btn" data-panel="report">Payroll Report</button>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <header class="topbar">
+        <div>
+          <h2 id="panel-title">Dashboard</h2>
+          <p id="panel-subtitle">Overview of employees and payroll activity</p>
+        </div>
+        <button id="refresh-btn" class="btn btn-secondary">Refresh</button>
+      </header>
+
+      <div id="server-warning" class="server-warning hidden">
+        Cannot reach the payroll server. Start it with <code>javac PayrollApp.java</code> then <code>java PayrollApp</code>, and open <a href="http://localhost:8080">http://localhost:8080</a> in your browser.
+      </div>
+
+      <div id="toast" class="toast hidden"></div>
+
+      <section id="dashboard" class="panel active">
+        <div class="stats-grid">
+          <article class="stat-card">
+            <span>Total Employees</span>
+            <strong id="stat-employees">0</strong>
+          </article>
+          <article class="stat-card">
+            <span>Total Hours</span>
+            <strong id="stat-hours">0</strong>
+          </article>
+          <article class="stat-card">
+            <span>Total Net Payroll</span>
+            <strong id="stat-net">₹0.00</strong>
+          </article>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Recent Employees</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Type</th>
+                  <th>Hours</th>
+                  <th>Bonus</th>
+                  <th>Deductions</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-table-body">
+                <tr><td colspan="6" class="empty">No employees yet</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="employees" class="panel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Add Employee</h3>
+            </div>
+            <form id="add-employee-form" class="form" novalidate>
+              <label>
+                Full Name
+                <input type="text" id="emp-name" placeholder="e.g. Alice Johnson" required>
+              </label>
+              <label>
+                Employee Type
+                <select id="emp-type" required>
+                  <option value="full-time">Full-Time (monthly salary)</option>
+                  <option value="part-time">Part-Time (hourly rate)</option>
+                </select>
+              </label>
+              <label id="monthly-salary-field">
+                Monthly Salary
+                <input type="number" id="emp-salary" min="0" step="0.01" placeholder="5000" required>
+              </label>
+              <label id="hourly-rate-field" class="hidden">
+                Hourly Rate
+                <input type="number" id="emp-rate" min="0" step="0.01" placeholder="25" disabled>
+              </label>
+              <button type="submit" class="btn btn-primary">Add Employee</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Employee List</h3>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Pay Info</th>
+                    <th>Hours</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="employees-table-body">
+                  <tr><td colspan="6" class="empty">No employees yet</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="attendance" class="panel">
+        <div class="card narrow">
+          <div class="card-header">
+            <h3>Record Attendance</h3>
+          </div>
+          <form id="attendance-form" class="form">
+            <label>
+              Employee
+              <select id="attendance-employee" required></select>
+            </label>
+            <label>
+              Hours to Add
+              <input type="number" id="attendance-hours" min="0" step="1" required>
+            </label>
+            <button type="submit" class="btn btn-primary">Record Hours</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="adjustments" class="panel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Add Bonus</h3>
+            </div>
+            <form id="bonus-form" class="form">
+              <label>
+                Employee
+                <select id="bonus-employee" required></select>
+              </label>
+              <label>
+                Bonus Amount
+                <input type="number" id="bonus-amount" min="0" step="0.01" required>
+              </label>
+              <button type="submit" class="btn btn-primary">Add Bonus</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Add Deduction</h3>
+            </div>
+            <form id="deduction-form" class="form">
+              <label>
+                Employee
+                <select id="deduction-employee" required></select>
+              </label>
+              <label>
+                Deduction Amount
+                <input type="number" id="deduction-amount" min="0" step="0.01" required>
+              </label>
+              <button type="submit" class="btn btn-primary">Add Deduction</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section id="salary" class="panel">
+        <div class="grid-2">
+          <div class="card narrow">
+            <div class="card-header">
+              <h3>Calculate Salary</h3>
+            </div>
+            <form id="salary-form" class="form">
+              <label>
+                Employee
+                <select id="salary-employee" required></select>
+              </label>
+              <button type="submit" class="btn btn-primary">Calculate</button>
+            </form>
+          </div>
+
+          <div class="card" id="salary-result-card">
+            <div class="card-header">
+              <h3>Salary Breakdown</h3>
+            </div>
+            <div id="salary-result" class="salary-result empty-state">
+              Select an employee and click Calculate.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="report" class="panel">
+        <div class="card">
+          <div class="card-header">
+            <h3>Payroll Report</h3>
+            <button id="generate-report-btn" class="btn btn-primary">Generate Report</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Type</th>
+                  <th>Hours</th>
+                  <th>Gross</th>
+                  <th>Tax</th>
+                  <th>Net</th>
+                </tr>
+              </thead>
+              <tbody id="report-table-body">
+                <tr><td colspan="7" class="empty">Generate a report to see payroll data</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="edit-modal" class="modal hidden">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-card">
+      <div class="card-header">
+        <h3>Edit Employee</h3>
+        <button type="button" class="btn btn-secondary" data-close-modal>Close</button>
+      </div>
+      <form id="edit-employee-form" class="form" novalidate>
+        <input type="hidden" id="edit-emp-id">
+        <label>
+          Full Name
+          <input type="text" id="edit-emp-name" required>
+        </label>
+        <label>
+          Employee Type
+          <select id="edit-emp-type" required>
+            <option value="full-time">Full-Time (monthly salary)</option>
+            <option value="part-time">Part-Time (hourly rate)</option>
+          </select>
+        </label>
+        <label id="edit-monthly-salary-field">
+          Monthly Salary
+          <input type="number" id="edit-emp-salary" min="0" step="0.01" required>
+        </label>
+        <label id="edit-hourly-rate-field" class="hidden">
+          Hourly Rate
+          <input type="number" id="edit-emp-rate" min="0" step="0.01" disabled>
+        </label>
+        <label>
+          Bonus
+          <input type="number" id="edit-emp-bonus" min="0" step="0.01" value="0">
+        </label>
+        <label>
+          Deductions
+          <input type="number" id="edit-emp-deductions" min="0" step="0.01" value="0">
+        </label>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
